@@ -1,0 +1,183 @@
+Build a fully playable pixel retro arcade game called "PIXEL DROP" using HTML, CSS, and JavaScript in a single Figma Make frame.
+
+---
+
+## VISUAL THEME
+
+Background:
+- A unique fantasy sky (NOT Mario-style) — deep azure blue gradient sky (#1a3a6b to #4a7fc1)
+- Chunky pixel clouds made of white/grey square blocks arranged in irregular formations, slowly drifting left
+- Bottom section: a pixel-art ground strip with dark green chunky grass tiles (#2d6a2d), lighter green highlights (#4caf50), and brown/tan earth below (#8B5E3C)
+- Tiny pixel flowers or mushrooms randomly placed on the grass strip as decoration
+- Add a looping parallax effect: clouds move slower than foreground elements
+- Overall palette: rich blues, warm greens, sandy earth tones — bright and inviting but NOT Mario
+
+Typography:
+- Use a pixel/bitmap-style font — "Press Start 2P" from Google Fonts
+- All text in the HUD, menus, and messages use this font exclusively
+- Font sizes: title 24px, HUD labels 10px, level complete 20px
+
+Color palette:
+- Sky: #1a3a6b → #4a7fc1
+- Ground grass: #2d6a2d / #4caf50
+- UI panel background: #0d1b2a with #1e3a5f border (dark navy pixel panels)
+- Accent: #f0c040 (golden yellow for score, level numbers)
+- Danger/fast: #e84040 (red for high-speed pixels)
+- Safe/catchable: #40e8a0 (green-teal), #e840e8 (purple), #40a8e8 (blue), #e8a840 (orange)
+
+---
+
+## GAME MECHANICS
+
+Pixel Shapes that fall from the top:
+- 5 unique pixel shape types, each as a small 24x24 to 32x32 pixel art sprite:
+  1. Pixel Star (5-pointed chunky pixel star)
+  2. Pixel Heart (blocky pixel heart)
+  3. Pixel Diamond (pixel rhombus)
+  4. Pixel Coin (pixel circle/octagon)
+  5. Pixel Crystal (pixel hexagon-ish shape)
+- Each shape has a random color from the accent palette
+- Shapes have a subtle 2px drop shadow and a 1px highlight on top edge for depth
+- On hover, shapes briefly pulse/glow to show they're clickable
+
+Click to Catch:
+- Player clicks/taps a falling shape to "catch" it
+- On successful catch: shape explodes into 6–8 tiny pixel fragments that scatter and fade out (CSS animation)
+- A +1 pop-up floats up from the catch point in Press Start 2P font, color matching the shape
+- Missed shapes (reach the ground) trigger a small dust puff on the grass
+- Missed shapes do NOT penalise score — only catching counts
+
+---
+
+## LEVEL SYSTEM (10 Levels)
+
+Each level = 2 minutes (120 seconds)
+
+Level config table (increase difficulty progressively):
+
+| Level | Shapes on screen at once | Fall speed (px/sec) | Goal (catches needed) |
+|-------|--------------------------|---------------------|-----------------------|
+| 1     | 3                        | 80                  | 10                    |
+| 2     | 4                        | 95                  | 15                    |
+| 3     | 5                        | 110                 | 20                    |
+| 4     | 6                        | 130                 | 28                    |
+| 5     | 7                        | 150                 | 35                    |
+| 6     | 8                        | 175                 | 45                    |
+| 7     | 9                        | 200                 | 55                    |
+| 8     | 10                       | 230                 | 68                    |
+| 9     | 12                       | 265                 | 80                    |
+| 10    | 15                       | 300                 | 100                   |
+
+Spawn logic:
+- New shape spawns at a random X position along the top
+- Shapes fall in a straight line but with subtle left/right wobble (sine wave drift, ±15px)
+- At higher levels, some shapes spin as they fall (CSS rotate animation)
+- At level 7+, some shapes become "ghost shapes" — they flicker semi-transparent (opacity 0.4–1 pulsing) making them harder to click
+
+---
+
+## HUD (Heads-Up Display)
+
+Top bar (full width, dark navy pixel panel, 48px tall):
+- LEFT: "LEVEL: [X]" in golden yellow
+- CENTER: "CAUGHT: [score] / [goal]" in white — goal number shown so player knows target
+- RIGHT: "TIME: [MM:SS]" countdown in white, turns red when under 20 seconds
+- A thin pixel progress bar below the HUD showing catch progress toward the goal (fills left to right in #40e8a0)
+
+---
+
+## SCREENS & STATES
+
+1. START SCREEN:
+   - Game title "PIXEL DROP" in large Press Start 2P, golden yellow, with a pixel drop shadow
+   - Subtitle: "Catch the falling pixels!" in smaller white text
+   - Animated pixel shapes falling in the background (non-interactive)
+   - A chunky pixel "START GAME" button — dark navy with golden border, glows on hover
+   - Small instruction text: "CLICK shapes to catch them | Reach the GOAL to advance"
+
+2. LEVEL START TRANSITION:
+   - A pixel-art banner slides in from the top: "LEVEL [X]" 
+   - Below it: "GOAL: Catch [X] pixels" and "TIME: 2:00"
+   - Auto-dismisses after 2 seconds, then gameplay begins
+
+3. LEVEL COMPLETE SCREEN (shown when goal is reached before time runs out):
+   - Pixel-art banner: "LEVEL COMPLETE!" in green
+   - Shows: catches made, time remaining
+   - "NEXT LEVEL →" button
+   - Confetti burst of tiny pixel squares in all colors rains down briefly
+
+4. LEVEL FAILED SCREEN (if time runs out before goal):
+   - Pixel-art banner: "TIME'S UP!" in red
+   - Shows current catches vs goal
+   - "TRY AGAIN" button (restarts same level)
+
+5. FINAL CONGRATULATIONS SCREEN (after completing Level 10):
+   - Full-screen celebration:
+   - Animated title: "YOU WIN!" in massive pixel text, rainbow color cycle animation
+   - Subtitle: "PIXEL MASTER UNLOCKED" with a pixel trophy/crown graphic made of CSS blocks
+   - Confetti explosion — 30+ tiny pixel squares in all accent colors raining continuously
+   - Total score display: "TOTAL CAUGHT: [X] PIXELS" 
+   - Stars animation: 3 large pixel stars fly in from sides and settle on screen
+   - "PLAY AGAIN" button
+   - The background sky should have a "sunrise" effect — sky gradient shifts to warm orange/pink
+   - Add a small pixel fireworks burst animation (3–4 bursts at different positions using CSS)
+
+---
+
+## SOUND DESIGN
+
+Use the Web Audio API (AudioContext) — NO external audio files. Generate all sounds procedurally:
+
+1. CATCH sound: Short ascending beep (220Hz → 440Hz, 80ms, square wave) — classic Game Boy pickup
+2. MISS sound: Low thud (110Hz, 60ms, sawtooth wave, quick fade)
+3. LEVEL UP sound: 4-note ascending arpeggio (C-E-G-C, 100ms each, square wave) — triumphant chip tune
+4. GAME OVER sound: Descending 3-note fail jingle (A-F-D, 150ms each, square wave)
+5. TIMER WARNING (last 20 sec): Repeating low pulse beep every second (330Hz, 40ms, square wave)
+6. WIN FANFARE: An 8-note cheerful melody using square wave, ~1 second long, major scale pattern
+7. BUTTON CLICK: Tiny blip (880Hz, 20ms, square wave)
+
+All sounds have fast attack, short sustain, minimal reverb. Pure chiptune aesthetic.
+
+---
+
+## TECHNICAL REQUIREMENTS
+
+- Single HTML file with embedded CSS and JS
+- Use requestAnimationFrame for the game loop
+- CSS keyframe animations for falling shapes, explosions, and screen transitions
+- Shapes are DOM elements (divs with CSS pixel-art styling using box-shadow grids OR SVG pixel art)
+- Game state: { level, score, timeRemaining, goal, isPlaying, isPaused }
+- Responsive to click AND touch events (touchstart) for mobile compatibility
+- Canvas NOT required — pure DOM + CSS approach preferred for the pixel aesthetic
+- Font: Load "Press Start 2P" from Google Fonts
+
+---
+
+## PIXEL ART STYLE GUIDE FOR SHAPES
+
+Create each shape using CSS box-shadow pixel technique OR inline SVG with 4x4 pixel grids:
+
+Pixel Heart example structure (8x8 grid, each cell = 4px):
+  . X X . . X X .
+  X X X X X X X X
+  X X X X X X X X
+  . X X X X X X .
+  . . X X X X . .
+  . . . X X . . .
+
+Apply this kind of chunky blocky design to all 5 shape types.
+Each shape should be visually distinct and immediately recognizable at small sizes.
+
+---
+
+## INTERACTIONS & POLISH
+
+- Cursor changes to a crosshair (cursor: crosshair) during gameplay
+- Clicking a shape: immediate visual feedback — shape disappears, fragment explosion, +1 float text
+- Shapes that reach the ground: small CSS dust animation plays at ground level, then shape disappears
+- Level progress bar animates smoothly as catches increase
+- When timer hits 20 seconds, the timer text pulses red rapidly
+- Transition between levels: 1 second fade to black, then level start banner
+- All buttons have hover states with pixel border glow (box-shadow: 0 0 0 2px #f0c040)
+- Avoid smooth border-radius — use sharp corners everywhere for true pixel aesthetic
+- Image rendering: pixelated on all elements (image-rendering: pixelated)
